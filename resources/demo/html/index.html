@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>demo resource</title>
+<style>
+  body { margin:0; font:14px/1.5 -apple-system,system-ui,sans-serif; color:#e8eaf0; background:#0e1116; }
+  .frame { max-width:680px; margin:48px auto; padding:24px 28px; background:#171a21; border:1px solid #262a33; border-radius:14px; }
+  h1 { margin:0 0 4px; font-size:18px; }
+  .sub { color:#8a92a3; font-size:12px; margin-bottom:18px; }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid #232730; }
+  .row:first-of-type { border-top:0; }
+  .name { font-weight:600; }
+  .price { color:#95DD68; font-variant-numeric: tabular-nums; }
+  .qty { color:#8a92a3; font-size:12px; margin-left:8px; }
+  button { background:#95DD68; color:#0e1116; border:0; border-radius:8px; padding:6px 12px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#262a33; padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <h1 id="shopLabel">Demo Store</h1>
+  <div class="sub">cash <span id="cash">$0</span> · bank <span id="bank">$0</span></div>
+  <div id="stock"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  const post = (event, args = {}) =>
+    fetch(`/__nui/rpc?resource=demo&event=${event}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    }).then(r => r.json());
+
+  const fmt = n => '$' + (n || 0).toLocaleString();
+  const toast = msg => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1400);
+  };
+
+  function render(payload) {
+    document.getElementById('shopLabel').textContent = payload.shop.label;
+    document.getElementById('cash').textContent = fmt(payload.player.cash);
+    document.getElementById('bank').textContent = fmt(payload.player.bank);
+    const host = document.getElementById('stock');
+    host.innerHTML = '';
+    for (const row of payload.shop.stock) {
+      const el = document.createElement('div');
+      el.className = 'row';
+      el.innerHTML =
+        `<div><span class="name">${row.name}</span><span class="qty">×${row.qty}</span></div>` +
+        `<div><span class="price">${fmt(row.price)}</span> ` +
+        `<button data-id="${row.id}" ${row.qty <= 0 ? 'disabled' : ''}>buy</button></div>`;
+      host.appendChild(el);
+    }
+    host.onclick = async (e) => {
+      const btn = e.target.closest('button[data-id]');
+      if (!btn) return;
+      const r = await post('buy', { stockId: btn.dataset.id });
+      if (!r.ok) return toast(r.reason);
+      toast('purchased');
+      payload.player.cash = r.newCash;
+      const row = payload.shop.stock.find(s => s.id === btn.dataset.id);
+      row.qty = r.newQty;
+      render(payload);
+    };
+  }
+
+  // The shim mounts at /__nui/init and replays scenario events to window.
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data || {};
+    if (msg.action === 'open' && msg.payload) render(msg.payload);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "player": "demo-customer",
+  "store": "demo-store",
+  "role": "customer",
+  "init": [
+    { "action": "open", "data": { "page": "home" } }
+  ]
+}

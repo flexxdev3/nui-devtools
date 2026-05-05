@@ -1,0 +1,11 @@
+{
+  "id": "demo-store",
+  "label": "Demo Store",
+  "owner": "char-demo-owner",
+  "stock": [
+    { "id": "stock-001", "name": "water",  "price": 5,   "qty": 50, "tier": "basic" },
+    { "id": "stock-002", "name": "bread",  "price": 8,   "qty": 30, "tier": "basic" },
+    { "id": "stock-003", "name": "phone",  "price": 850, "qty": 4,  "tier": "electronics" },
+    { "id": "stock-004", "name": "tablet", "price": 1200,"qty": 2,  "tier": "electronics" }
+  ]
+}

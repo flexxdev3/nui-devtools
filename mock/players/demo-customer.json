@@ -1,0 +1,11 @@
+{
+  "citizenid": "DEMO0001",
+  "charinfo": { "firstname": "Demo", "lastname": "Customer", "phone": "555-0100" },
+  "money": { "cash": 1250, "bank": 8400 },
+  "job": { "name": "unemployed", "grade": 0, "label": "Civilian" },
+  "inventory": [
+    { "name": "water",  "amount": 2, "info": {}, "slot": 1 },
+    { "name": "bread",  "amount": 1, "info": {}, "slot": 2 },
+    { "name": "phone",  "amount": 1, "info": {}, "slot": 3 }
+  ]
+}

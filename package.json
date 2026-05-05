@@ -1,0 +1,24 @@
+{
+  "name": "nui-devtools",
+  "version": "0.1.0",
+  "description": "Browser-based dev environment for FiveM NUI pages — mock Lua callbacks, scenario fixtures, and hot reload, with zero dependencies.",
+  "main": "server.js",
+  "bin": {
+    "nui-devtools": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "fivem",
+    "nui",
+    "dev-server",
+    "mock",
+    "qbcore",
+    "esx"
+  ],
+  "license": "MIT"
+}
